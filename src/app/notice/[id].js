@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { api } from '../../lib/api';
 import { useApi } from '../../lib/useApi';
-import { colors, font, radius } from '../../lib/theme';
+import { colors, createStyles, font, radius } from '../../lib/theme';
 import { fmtDateTime, stripHtml, titleCase } from '../../lib/format';
 import { Badge, Button, Card, ErrorBox, Header, PressableScale, Screen, Skeleton } from '../../components/ui';
 
@@ -78,7 +79,7 @@ export default function NoticeDetail() {
           {n.requiresAcknowledgement && (
             acknowledged ? (
               <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.ackDone}>
-                <View style={styles.ackIcon}><Ionicons name="checkmark-done" size={28} color="#000" /></View>
+                <View style={styles.ackIcon}><Ionicons name="checkmark-done" size={28} color={colors.onGold} /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={font.h3}>Acknowledged</Text>
                   <Text style={font.small}>{n.acknowledgedAt ? fmtDateTime(n.acknowledgedAt) : 'Just now'}</Text>
@@ -101,8 +102,8 @@ export default function NoticeDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   file: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.bg2, marginBottom: 8 },
   ackDone: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: `${colors.green}18`, borderWidth: 1, borderColor: `${colors.green}55` },
   ackIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
-});
+}));

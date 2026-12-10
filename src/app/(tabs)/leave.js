@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useApi } from '../../lib/useApi';
-import { colors, font, radius } from '../../lib/theme';
+import { colors, createStyles, font, radius } from '../../lib/theme';
 import { fmtShort } from '../../lib/format';
-import { Badge, Card, Empty, ErrorBox, Header, PressableScale, ProgressBar, Screen, SectionTitle, Skeleton } from '../../components/ui';
-import { LeaveStepper } from '../../components/leave';
+import { Card, Empty, ErrorBox, Header, PressableScale, ProgressBar, Screen, SectionTitle, Skeleton } from '../../components/ui';
+import { LeaveBadge, LeaveStepper } from '../../components/leave';
 
 export default function Leave() {
   const balance = useApi('/leave/my-balance');
@@ -48,7 +48,7 @@ export default function Leave() {
                   <Text style={font.h3}>{a.leaveTypeName} · {a.totalDays} day{a.totalDays === 1 ? '' : 's'}</Text>
                   <Text style={font.small}>{fmtShort(a.fromDate)} → {fmtShort(a.toDate)} · {a.applicationNo}</Text>
                 </View>
-                <Badge status={a.status} />
+                <LeaveBadge app={a} />
               </View>
               <LeaveStepper app={a} />
               {a.status === 'approved' && a.approvedDays !== a.totalDays && (
@@ -61,17 +61,17 @@ export default function Leave() {
 
       <Animated.View entering={ZoomIn.delay(300).springify()} style={styles.fabWrap}>
         <PressableScale onPress={() => router.push('/leave/apply')} style={styles.fab}>
-          <Ionicons name="add" size={30} color="#000" />
+          <Ionicons name="add" size={30} color={colors.onGold} />
         </PressableScale>
       </Animated.View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   balances: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 6 },
   bal: { width: '48%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, borderWidth: 1, borderColor: colors.border },
   balNum: { color: colors.text, fontSize: 28, fontWeight: '900', marginVertical: 6 },
   fabWrap: { position: 'absolute', right: 22, bottom: 104 },
   fab: { width: 62, height: 62, borderRadius: 22, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', shadowColor: colors.gold, shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 10 },
-});
+}));

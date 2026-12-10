@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +8,7 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { clockTime, usePolling } from '../../lib/usePolling';
-import { colors, font, radius } from '../../lib/theme';
+import { colors, createStyles, font, radius } from '../../lib/theme';
 import { Avatar, PressableScale } from '../../components/ui';
 
 const dayKey = (v) => new Date(v).toDateString();
@@ -96,10 +96,10 @@ export default function Conversation() {
         {showDay && <Text style={styles.day}>{dayLabel(m.createdAt)}</Text>}
         <Animated.View entering={m._pending ? FadeInUp.springify().damping(16) : undefined} style={[styles.bubbleRow, mine ? { justifyContent: 'flex-end' } : null]}>
           <View style={[styles.bubble, mine ? styles.mine : styles.theirs, m._failed && { borderColor: colors.red, borderWidth: 1 }]}>
-            <Text style={{ color: mine ? '#000' : colors.text, fontSize: 15, lineHeight: 20 }}>{m.content}</Text>
+            <Text style={{ color: mine ? colors.onGold : colors.text, fontSize: 15, lineHeight: 20 }}>{m.content}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 3, marginTop: 3 }}>
-              <Text style={{ color: mine ? '#0008' : colors.dim, fontSize: 10, fontWeight: '700' }}>{m._failed ? 'Not sent' : clockTime(m.createdAt)}</Text>
-              {mine && !m._failed && <Ionicons name={m._pending ? 'time-outline' : m.seen ? 'checkmark-done' : 'checkmark'} size={13} color={m.seen ? '#1d4ed8' : '#0008'} />}
+              <Text style={{ color: mine ? 'rgba(28,26,23,0.6)' : colors.dim, fontSize: 10, fontWeight: '700' }}>{m._failed ? 'Not sent' : clockTime(m.createdAt)}</Text>
+              {mine && !m._failed && <Ionicons name={m._pending ? 'time-outline' : m.seen ? 'checkmark-done' : 'checkmark'} size={13} color={m.seen ? '#1D4ED8' : 'rgba(28,26,23,0.6)'} />}
             </View>
           </View>
         </Animated.View>
@@ -145,7 +145,7 @@ export default function Conversation() {
               maxLength={5000}
             />
             <PressableScale onPress={send} disabled={!text.trim()} style={[styles.send, !text.trim() && { opacity: 0.4 }]}>
-              <Ionicons name="send" size={18} color="#000" />
+              <Ionicons name="send" size={18} color={colors.onGold} />
             </PressableScale>
           </View>
         </SafeAreaView>
@@ -154,7 +154,7 @@ export default function Conversation() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   back: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg2 },
   day: { alignSelf: 'center', color: colors.muted, fontSize: 11, fontWeight: '800', backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginVertical: 10, overflow: 'hidden' },
@@ -167,4 +167,4 @@ const styles = StyleSheet.create({
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 10 },
   input: { flex: 1, maxHeight: 120, minHeight: 44, color: colors.text, fontSize: 15, backgroundColor: colors.bg2, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
-});
+}));

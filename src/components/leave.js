@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeIn, SlideInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { colors, font, radius } from '../lib/theme';
+import { colors, createStyles, font, radius } from '../lib/theme';
 import { monthLabel, shiftMonth, titleCase, todayISO } from '../lib/format';
-import { PressableScale, PulseDot } from './ui';
+import { Badge, PressableScale, PulseDot } from './ui';
 
 export const STAGES = [
   { key: 'applied', label: 'Applied' },
@@ -13,6 +13,26 @@ export const STAGES = [
   { key: 'director', label: 'Director' },
 ];
 const STAGE_INDEX = { pending_branch: 1, pending_hr: 2, pending_director: 3, approved: 4, rejected: 4, cancelled: 4 };
+
+// Steps for an application: its own route from the decision-maker tree, or
+// the original fixed stages for older applications.
+export function leaveSteps(app) {
+  const chain = app.approvalChain || [];
+  if (!chain.length) return STAGES.map((st, i) => ({ ...st, action: i === 0 ? null : (app.actions || []).find((a) => a.stage === st.key) }));
+  return [
+    { key: 'applied', label: 'Applied', action: null },
+    ...chain.map((st, i) => ({ key: `step${i}`, label: st.label, action: (app.actions || []).find((a) => a.stage === 'step' && a.step === i) })),
+  ];
+}
+
+// Status badge that names the level a pending application is waiting on.
+export function LeaveBadge({ app }) {
+  if (app.status === 'pending') {
+    const step = (app.approvalChain || [])[app.currentStep || 0];
+    return <Badge label={step ? `Awaiting ${step.label}` : 'Pending'} color={colors.amber} />;
+  }
+  return <Badge status={app.status} />;
+}
 
 function Connector({ done, index }) {
   const w = useSharedValue(0);
@@ -27,16 +47,18 @@ function Connector({ done, index }) {
   );
 }
 
-// 4-step workflow: Applied → In-Charge → Admin & HR → Director.
+// Workflow progress: Applied, then each approval level of the application.
 export function LeaveStepper({ app, compact }) {
-  const current = STAGE_INDEX[app.status] ?? 1;
+  const steps = leaveSteps(app);
   const ended = ['approved', 'rejected', 'cancelled'].includes(app.status);
+  const current = ended ? steps.length : app.status === 'pending' ? (app.currentStep || 0) + 1 : STAGE_INDEX[app.status] ?? 1;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-      {STAGES.map((st, i) => {
-        const act = i === 0 ? null : (app.actions || []).find((a) => a.stage === st.key);
+      {steps.map((st, i) => {
+        const act = st.action;
         const negative = act && /not_|rejected/.test(act.decision);
-        const done = i === 0 || !!act || current > i;
+        const done = i === 0 || !!act;
+        const skipped = !done && current > i; // passed without a review (fast-track, cancelled)
         const isCurrent = !ended && current === i;
         const bg = negative ? colors.red : done ? colors.gold : colors.card;
         return (
@@ -46,7 +68,7 @@ export function LeaveStepper({ app, compact }) {
               {isCurrent ? (
                 <PulseDot color={colors.gold} size={7} />
               ) : (
-                <Ionicons name={negative ? 'close' : done ? 'checkmark' : 'ellipse-outline'} size={13} color={done || negative ? '#000' : colors.dim} />
+                <Ionicons name={negative ? 'close' : done ? 'checkmark' : skipped ? 'remove' : 'ellipse-outline'} size={13} color={done || negative ? colors.onGold : colors.dim} />
               )}
             </View>
             {!compact && (
@@ -109,7 +131,7 @@ function CalendarSheet({ visible, value, min, onClose, onPick }) {
               return (
                 <Pressable key={iso} disabled={disabled} onPress={() => onPick(iso)} style={s.cell}>
                   <View style={[s.day, selected && { backgroundColor: colors.gold }, iso === today && !selected && { borderWidth: 1, borderColor: colors.gold }]}>
-                    <Text style={{ color: disabled ? colors.border : selected ? '#000' : colors.text, fontWeight: '800' }}>{i + 1}</Text>
+                    <Text style={{ color: disabled ? colors.border : selected ? colors.onGold : colors.text, fontWeight: '800' }}>{i + 1}</Text>
                   </View>
                 </Pressable>
               );
@@ -121,14 +143,14 @@ function CalendarSheet({ visible, value, min, onClose, onPick }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = createStyles(() => ({
   connector: { position: 'absolute', top: 13, right: '50%', width: '100%', height: 3, backgroundColor: colors.border, borderRadius: 3 },
   connectorFill: { height: 3, backgroundColor: colors.gold, borderRadius: 3 },
   node: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   stepLabel: { color: colors.text, fontSize: 10, fontWeight: '800', marginTop: 6 },
   stepDecision: { fontSize: 9, fontWeight: '800', marginTop: 1 },
   dateField: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bg2, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, height: 52 },
-  backdrop: { flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, paddingBottom: 40, borderWidth: 1, borderColor: colors.border },
   sheetHandle: { width: 44, height: 5, borderRadius: 5, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 14 },
   calHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
@@ -136,4 +158,4 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   day: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-});
+}));

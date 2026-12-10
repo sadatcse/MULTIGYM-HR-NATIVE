@@ -4,8 +4,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { useApi } from '../lib/useApi';
 import { colors, font } from '../lib/theme';
 import { fmtShort } from '../lib/format';
-import { Avatar, Badge, Card, Empty, ErrorBox, Header, Screen, Skeleton } from '../components/ui';
-import { LeaveStepper } from '../components/leave';
+import { Avatar, Card, Empty, ErrorBox, Header, Screen, Skeleton } from '../components/ui';
+import { LeaveBadge, LeaveStepper } from '../components/leave';
 
 const STAGE = { branch: 'In-Charge', hr: 'Admin & HR', director: 'Director' };
 
@@ -20,9 +20,11 @@ export default function Approvals() {
   );
   const items = data?.data || [];
   const stages = data?.stages || [];
+  const approvesFor = data?.approvesFor || [];
+  const subtitle = approvesFor.length ? `You review: ${approvesFor.join(', ')}` : stages.length ? `You act as: ${stages.map((s) => STAGE[s]).join(', ')}` : 'Leave waiting for your decision';
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>
-      <Header title="Approvals" subtitle={stages.length ? `You act as: ${stages.map((s) => STAGE[s]).join(', ')}` : 'Leave waiting for your decision'} onBack={() => router.back()} />
+      <Header title="Approvals" subtitle={subtitle} onBack={() => router.back()} />
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading ? <Skeleton rows={3} height={130} /> : !items.length ? (
         <Empty icon="checkmark-done-circle-outline" title="All caught up" text="No leave applications are waiting for you." />
       ) : (
@@ -34,13 +36,15 @@ export default function Approvals() {
                 <Text style={font.h3}>{a.employeeName}</Text>
                 <Text style={font.small}>{a.designation} · {a.branch}</Text>
               </View>
-              <Badge status={a.status} />
+              <LeaveBadge app={a} />
             </View>
             <Text style={[font.body, { fontWeight: '800' }]}>
-              {a.leaveTypeName} · <Text style={{ color: colors.gold }}>{a.totalDays} day{a.totalDays === 1 ? '' : 's'}</Text> · {fmtShort(a.fromDate)} → {fmtShort(a.toDate)}
+              {a.leaveTypeName} · <Text style={{ color: colors.goldText }}>{a.totalDays} day{a.totalDays === 1 ? '' : 's'}</Text> · {fmtShort(a.fromDate)} → {fmtShort(a.toDate)}
             </Text>
             <Text style={[font.small, { marginVertical: 6 }]} numberOfLines={2}>{a.reason}</Text>
-            <Text style={[font.small, { fontSize: 11, marginBottom: 12 }]}>Taken this year: {a.previousLeaveRecord?.totalTakenThisYear ?? 0} days</Text>
+            <Text style={[font.small, { fontSize: 11, marginBottom: 12 }]}>
+              Taken this year: {a.previousLeaveRecord?.totalTakenThisYear ?? 0} days · <Text style={{ color: colors.goldText, fontWeight: '800' }}>{a.actingFinal ? 'Your final decision' : 'Your recommendation'}</Text>
+            </Text>
             <LeaveStepper app={a} compact />
           </Card>
         ))

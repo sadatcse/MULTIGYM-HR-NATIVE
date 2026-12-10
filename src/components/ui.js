@@ -14,7 +14,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, font, radius, statusColor, statusLabel } from '../lib/theme';
+import { colors, createStyles, font, radius, shadow, statusColor, statusLabel } from '../lib/theme';
 import { titleCase } from '../lib/format';
 
 // ---------------------------------------------------------------------------
@@ -26,7 +26,7 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, padded 
     <ScrollView
       contentContainerStyle={[padded && styles.pad, { paddingBottom: 120 }]}
       showsVerticalScrollIndicator={false}
-      refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.gold} colors={[colors.gold]} /> : undefined}
+      refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.gold} colors={[colors.goldDeep]} /> : undefined}
     >
       {children}
     </ScrollView>
@@ -35,7 +35,7 @@ export function Screen({ children, scroll = true, refreshing, onRefresh, padded 
   );
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <LinearGradient colors={['#1a1508', colors.bg, colors.bg]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[colors.screenTop, colors.bg, colors.bg]} locations={[0, 0.3, 1]} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={{ flex: 1 }} edges={edges}>
         {body}
       </SafeAreaView>
@@ -96,10 +96,10 @@ export function Card({ children, style, index = 0, onPress, glow }) {
 }
 
 export function Button({ title, onPress, variant = 'gold', icon, loading, disabled, style }) {
-  const bg = { gold: colors.gold, red: colors.red, ghost: 'transparent', green: colors.green, dark: colors.cardHi }[variant];
-  const fg = variant === 'gold' ? '#000' : colors.text;
+  const bg = { gold: colors.gold, red: colors.red, ghost: colors.card, green: colors.green, dark: colors.cardHi }[variant];
+  const fg = variant === 'gold' || variant === 'red' || variant === 'green' ? colors.onGold : variant === 'dark' ? colors.gold : colors.text;
   return (
-    <PressableScale onPress={onPress} disabled={disabled || loading} style={[styles.btn, { backgroundColor: bg }, variant === 'ghost' && { borderWidth: 1, borderColor: colors.border }, style]}>
+    <PressableScale onPress={onPress} disabled={disabled || loading} style={[styles.btn, { backgroundColor: bg }, variant === 'gold' && styles.btnShadow, variant === 'ghost' && { borderWidth: 1, borderColor: colors.border }, style]}>
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
@@ -139,11 +139,11 @@ export function Badge({ status, label, color }) {
 }
 
 export function Avatar({ name = '', photo, size = 44 }) {
-  if (photo) return <Image source={{ uri: photo }} style={{ width: size, height: size, borderRadius: size / 3, borderWidth: 2, borderColor: colors.gold }} />;
+  if (photo) return <Image source={{ uri: photo }} style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: colors.card }} />;
   const initials = name.split(' ').map((p) => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
   return (
-    <LinearGradient colors={[colors.goldLight, colors.gold, '#B8862B']} style={{ width: size, height: size, borderRadius: size / 3, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontWeight: '900', color: '#000', fontSize: size * 0.36 }}>{initials || '?'}</Text>
+    <LinearGradient colors={[colors.goldLight, colors.gold, colors.goldDeep]} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontWeight: '800', color: colors.onGold, fontSize: size * 0.36 }}>{initials || '?'}</Text>
     </LinearGradient>
   );
 }
@@ -183,7 +183,7 @@ export function SectionTitle({ title, action, onAction }) {
       <Text style={font.h3}>{title}</Text>
       {action ? (
         <Pressable onPress={onAction}>
-          <Text style={{ color: colors.gold, fontWeight: '800', fontSize: 13 }}>{action}</Text>
+          <Text style={{ color: colors.goldText, fontWeight: '800', fontSize: 13 }}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -228,17 +228,18 @@ export function ErrorBox({ message, onRetry }) {
   );
 }
 
-export const styles = StyleSheet.create({
+export const styles = createStyles(() => ({
   pad: { paddingHorizontal: 18, paddingTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18, marginTop: 4 },
-  backBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, marginBottom: 12 },
+  backBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...shadow },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border, marginBottom: 12, ...shadow },
   btn: { height: 52, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 18 },
-  btnText: { fontWeight: '900', fontSize: 15 },
+  btnShadow: { shadowColor: colors.gold, shadowOpacity: 0.28, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  btnText: { fontWeight: '800', fontSize: 15 },
   inputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg2, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14 },
   input: { flex: 1, color: colors.text, fontSize: 15, fontWeight: '600', paddingVertical: 14 },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, alignSelf: 'flex-start' },
-  badgeText: { fontSize: 10, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.5 },
+  badgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.2 },
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, marginBottom: 12 },
-  emptyIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: `${colors.gold}18`, alignItems: 'center', justifyContent: 'center' },
-});
+  emptyIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+}));

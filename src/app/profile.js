@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,7 +8,7 @@ import Animated, { FadeInDown, FadeInLeft, ZoomIn } from 'react-native-reanimate
 import { useAuth } from '../lib/auth';
 import { api, getServer } from '../lib/api';
 import { useApi } from '../lib/useApi';
-import { colors, font, radius } from '../lib/theme';
+import { colors, createStyles, font, radius } from '../lib/theme';
 import { fmtDate, titleCase } from '../lib/format';
 import { Avatar, Badge, Button, Card, Header, Input, PressableScale, Screen, SectionTitle } from '../components/ui';
 
@@ -63,10 +64,10 @@ export default function Profile() {
       <Header title="My Profile" onBack={() => router.back()} />
 
       <Animated.View entering={ZoomIn.springify().damping(14)}>
-        <LinearGradient colors={['#3a2c0c', colors.card]} style={styles.hero}>
+        <LinearGradient colors={[colors.heroA, colors.card]} style={styles.hero}>
           <Avatar name={u.name} photo={u.photo} size={84} />
           <Text style={[font.h2, { marginTop: 12 }]}>{u.name}</Text>
-          <Text style={[font.small, { color: colors.gold }]}>{u.jobPosition || 'Staff'} · {u.department || '—'}</Text>
+          <Text style={[font.small, { color: colors.goldText }]}>{u.jobPosition || 'Staff'} · {u.department || '—'}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
             <Badge label={u.employeeId || 'EMP'} color={colors.gold} />
             <Badge label={titleCase(u.status || 'active')} color={u.status === 'active' ? colors.green : colors.amber} />
@@ -80,7 +81,7 @@ export default function Profile() {
         <Row icon="calendar-outline" label="Joined" value={u.joiningDate ? fmtDate(u.joiningDate) : ''} />
         <Row icon="briefcase-outline" label="Employment" value={u.employeeType} />
         <Row icon="time-outline" label="Duty time" value={u.dutyInTime ? `${u.dutyInTime} – ${u.dutyOutTime}` : ''} />
-        <Row icon="finger-print-outline" label="Device ID" value={u.deviceUserId} />
+        <Row icon="finger-print-outline" label="Device ID" value={u.deviceUserIds?.length ? u.deviceUserIds.join(', ') : u.deviceUserId} />
       </Card>
 
       <Card index={2}>
@@ -151,18 +152,18 @@ export default function Profile() {
         variant="dark"
         icon="log-out-outline"
         style={{ marginTop: 14 }}
-        onPress={() => Alert.alert('Sign out?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: logout }])}
+        onPress={logout}
       />
       <Text style={[font.small, { textAlign: 'center', marginTop: 16, fontSize: 10, color: colors.dim }]}>Connected to {getServer()}</Text>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   hero: { alignItems: 'center', padding: 22, borderRadius: radius.xl, borderWidth: 1, borderColor: `${colors.gold}44`, marginBottom: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   event: { flexDirection: 'row', gap: 12 },
   eventDot: { width: 14, height: 14, borderRadius: 7, marginTop: 3 },
   eventLine: { flex: 1, width: 2, backgroundColor: colors.border, marginTop: 2 },
   link: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.border },
-});
+}));

@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useAuth } from '../../lib/auth';
 import { useApi } from '../../lib/useApi';
-import { colors, font, radius } from '../../lib/theme';
+import { colors, createStyles, font, radius } from '../../lib/theme';
 import { Avatar, Header, PressableScale, Screen } from '../../components/ui';
 
 // Everything that doesn't have its own tab.
@@ -29,7 +29,9 @@ export default function More() {
     { icon: 'notifications', color: colors.blue, title: 'Notices', sub: pendingAck ? `${pendingAck} to acknowledge` : 'Announcements from management', go: '/notices', badge: unread },
     { icon: 'calendar', color: colors.purple, title: 'Duty Roster', sub: 'Your upcoming duties', go: '/roster' },
     { icon: 'wallet', color: colors.green, title: 'My Payslips', sub: 'Monthly salary statements', go: '/payslips' },
-    isApprover && { icon: 'checkmark-done', color: colors.gold, title: 'Approvals', sub: toApprove ? `${toApprove} leave waiting for you` : 'Nothing waiting', go: '/approvals', badge: toApprove },
+    { icon: 'cube', color: colors.blue, title: 'My Assets', sub: 'Uniforms, keys and equipment issued to you', go: '/my-assets' },
+    { icon: 'document-text', color: colors.goldText, title: 'My Letters', sub: 'Official letters from HR — view, print, share PDF', go: '/letters' },
+    isApprover && { icon: 'checkmark-done', color: colors.goldText, title: 'Approvals', sub: toApprove ? `${toApprove} leave waiting for you` : 'Nothing waiting', go: '/approvals', badge: toApprove },
     { icon: 'person-circle', color: colors.cyan, title: 'My Profile', sub: 'Details, career history, password', go: '/profile' },
   ].filter(Boolean);
 
@@ -40,7 +42,7 @@ export default function More() {
         <Avatar name={user?.name} photo={user?.photo} size={56} />
         <View style={{ flex: 1 }}>
           <Text style={font.h2} numberOfLines={1}>{user?.name}</Text>
-          <Text style={[font.small, { color: colors.gold }]} numberOfLines={1}>{user?.jobPosition || 'Staff'} · {user?.branches?.[0] || '—'}</Text>
+          <Text style={[font.small, { color: colors.goldText }]} numberOfLines={1}>{user?.jobPosition || 'Staff'} · {user?.branches?.[0] || '—'}</Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color={colors.dim} />
       </PressableScale>
@@ -65,9 +67,9 @@ export default function More() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   me: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.xl, backgroundColor: colors.card, borderWidth: 1, borderColor: `${colors.gold}44`, marginBottom: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
   icon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   badge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-});
+}));

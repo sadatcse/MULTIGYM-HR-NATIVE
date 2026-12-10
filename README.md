@@ -30,7 +30,7 @@ npm install
 npx expo start          # scan the QR code with Expo Go, or press a / i
 ```
 
-The default server is set in `app.json` → `expo.extra.apiUrl`. To use another backend (for example a local one), open **Server settings** on the login screen and enter e.g. `http://192.168.1.10:8000/api`.
+The backend URL is set only in `.env` → `EXPO_PUBLIC_API_URL` (copy `.env.example`). For a local backend use your PC's Wi-Fi IP, e.g. `http://192.168.1.10:8000/api`, then restart `npx expo start`.
 
 ## Build an Android APK / AAB
 

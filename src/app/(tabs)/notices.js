@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useApi } from '../../lib/useApi';
-import { colors, font } from '../../lib/theme';
+import { colors, createStyles, font } from '../../lib/theme';
 import { fmtDateTime, stripHtml, titleCase } from '../../lib/format';
 import { Badge, Card, Empty, ErrorBox, Header, PressableScale, Screen, Skeleton } from '../../components/ui';
 
@@ -33,7 +33,7 @@ export default function Notices() {
       <View style={styles.filters}>
         {FILTERS.map((f) => (
           <PressableScale key={f.key} onPress={() => setFilter(f.key)} style={[styles.chip, filter === f.key && { backgroundColor: colors.gold, borderColor: colors.gold }]}>
-            <Text style={{ color: filter === f.key ? '#000' : colors.text, fontWeight: '800', fontSize: 12 }}>{f.label}</Text>
+            <Text style={{ color: filter === f.key ? colors.onGold : colors.text, fontWeight: '800', fontSize: 12 }}>{f.label}</Text>
           </PressableScale>
         ))}
       </View>
@@ -70,9 +70,9 @@ export default function Notices() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   filters: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' },
-});
+}));

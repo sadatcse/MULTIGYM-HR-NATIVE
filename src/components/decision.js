@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { api } from '../lib/api';
-import { colors, font, radius } from '../lib/theme';
+import { colors, createStyles, font, radius } from '../lib/theme';
 import { daysBetween } from '../lib/format';
 import { Button, Card, Input, PressableScale } from './ui';
 import { DateField } from './leave';
@@ -14,7 +15,7 @@ const STAGE = { branch: 'Floor / Branch In-Charge', hr: 'Manager (Admin & HR)', 
 // when the server marks the application `canAct` for this user; the server
 // re-checks the stage role on submit.
 export function LeaveDecision({ app, onDone }) {
-  const isDirector = app.actingStage === 'director';
+  const isDirector = app.actingFinal ?? app.actingStage === 'director';
   const options = isDirector
     ? [
         { v: 'approved', l: 'Approve', c: colors.green },
@@ -57,11 +58,11 @@ export function LeaveDecision({ app, onDone }) {
   return (
     <Animated.View entering={FadeInDown.springify()}>
       <Card glow>
-        <Text style={font.label}>Your decision · {STAGE[app.actingStage]}</Text>
+        <Text style={font.label}>{isDirector ? 'Final decision' : 'Your recommendation'} · {app.actingLabel || STAGE[app.actingStage]}</Text>
         <View style={styles.opts}>
           {options.map((o) => (
             <PressableScale key={o.v} onPress={() => setDecision(o.v)} style={[styles.opt, decision === o.v && { backgroundColor: o.c, borderColor: o.c }]}>
-              <Text style={{ color: decision === o.v ? '#000' : colors.text, fontWeight: '900', fontSize: 12 }}>{o.l}</Text>
+              <Text style={{ color: decision === o.v ? colors.onGold : colors.text, fontWeight: '900', fontSize: 12 }}>{o.l}</Text>
             </PressableScale>
           ))}
         </View>
@@ -80,7 +81,7 @@ export function LeaveDecision({ app, onDone }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   opts: { flexDirection: 'row', gap: 8, marginVertical: 12 },
   opt: { flex: 1, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', backgroundColor: colors.bg2 },
-});
+}));

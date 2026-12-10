@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Haptics from 'expo-haptics';
@@ -8,7 +9,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { api, uploadFile } from '../../lib/api';
 import { useApi } from '../../lib/useApi';
 import { useAuth } from '../../lib/auth';
-import { colors, font, radius } from '../../lib/theme';
+import { colors, createStyles, font, radius } from '../../lib/theme';
 import { fmtDate, fmtDateTime, stripHtml } from '../../lib/format';
 import { Avatar, Badge, Button, Card, ErrorBox, Header, Input, PressableScale, ProgressBar, Screen, SectionTitle, Skeleton } from '../../components/ui';
 import { DONE, PRIORITY, TASK_STATUS, WAITING } from '../../components/task';
@@ -99,7 +100,7 @@ export default function TaskDetail() {
               {t.attachments.map((f) => (
                 <PressableScale key={f.url} onPress={() => Linking.openURL(f.url)} style={styles.file}>
                   <Ionicons name="document-attach" size={16} color={colors.gold} />
-                  <Text style={{ color: colors.gold, fontWeight: '700', flex: 1 }} numberOfLines={1}>{f.name}</Text>
+                  <Text style={{ color: colors.goldText, fontWeight: '700', flex: 1 }} numberOfLines={1}>{f.name}</Text>
                 </PressableScale>
               ))}
             </View>
@@ -129,7 +130,7 @@ export default function TaskDetail() {
                 <View style={styles.steps}>
                   {STEPS.map((p) => (
                     <PressableScale key={p} onPress={() => setProgress(p)} style={[styles.step, shownProgress === p && { backgroundColor: colors.gold, borderColor: colors.gold }]}>
-                      <Text style={{ color: shownProgress === p ? '#000' : colors.text, fontWeight: '900', fontSize: 12 }}>{p}%</Text>
+                      <Text style={{ color: shownProgress === p ? colors.onGold : colors.text, fontWeight: '900', fontSize: 12 }}>{p}%</Text>
                     </PressableScale>
                   ))}
                 </View>
@@ -214,11 +215,11 @@ function Row({ icon, label, value, danger }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   rows: { marginTop: 12, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   file: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: colors.bg2, marginBottom: 6 },
   steps: { flexDirection: 'row', gap: 6, marginTop: 14 },
   step: { flex: 1, paddingVertical: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, alignItems: 'center', backgroundColor: colors.bg2 },
   member: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-});
+}));

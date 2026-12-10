@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInLeft } from 'react-native-reanimated';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useApi } from '../../lib/useApi';
-import { colors, font } from '../../lib/theme';
+import { colors, createStyles, font } from '../../lib/theme';
 import { fmtDate, fmtDateTime, titleCase } from '../../lib/format';
-import { Badge, Button, Card, ErrorBox, Header, PressableScale, Screen, SectionTitle, Skeleton } from '../../components/ui';
-import { LeaveStepper } from '../../components/leave';
+import { Button, Card, ErrorBox, Header, PressableScale, Screen, SectionTitle, Skeleton } from '../../components/ui';
+import { LeaveBadge, LeaveStepper } from '../../components/leave';
 import { LeaveDecision } from '../../components/decision';
 
 const STAGE = { branch: 'Floor / Branch In-Charge', hr: 'Manager (Admin & HR)', director: 'Director' };
@@ -49,7 +50,7 @@ export default function LeaveDetail() {
           <Card index={0} glow>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <Text style={font.h2}>{a.leaveTypeName}</Text>
-              <Badge status={a.status} />
+              <LeaveBadge app={a} />
             </View>
             <Text style={font.small}>{fmtDate(a.fromDate)} → {fmtDate(a.toDate)} · {a.totalDays} day{a.totalDays === 1 ? '' : 's'}{a.halfDay ? ' (half)' : ''}</Text>
             {a.status === 'approved' && (
@@ -70,7 +71,7 @@ export default function LeaveDetail() {
             {a.attachments?.map((f) => (
               <PressableScale key={f.url} onPress={() => Linking.openURL(f.url)} style={styles.file}>
                 <Ionicons name="document-attach" size={16} color={colors.gold} />
-                <Text style={{ color: colors.gold, fontWeight: '700', flex: 1 }} numberOfLines={1}>{f.name}</Text>
+                <Text style={{ color: colors.goldText, fontWeight: '700', flex: 1 }} numberOfLines={1}>{f.name}</Text>
               </PressableScale>
             ))}
           </Card>
@@ -85,7 +86,7 @@ export default function LeaveDetail() {
               return (
                 <Animated.View key={i} entering={FadeInLeft.delay(i * 120).springify()}>
                   <Card style={{ borderLeftWidth: 4, borderLeftColor: c }}>
-                    <Text style={font.label}>{STAGE[x.stage]}</Text>
+                    <Text style={font.label}>{x.stepLabel ? `${x.stepLabel} · ${x.final ? 'final decision' : 'recommendation'}` : STAGE[x.stage]}</Text>
                     <Text style={[font.h3, { color: c, marginTop: 4 }]}>
                       {titleCase(x.decision)}
                       {x.decision.startsWith('partially') && x.recommendedDays ? ` · ${x.recommendedDays} days` : ''}
@@ -107,6 +108,6 @@ export default function LeaveDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   file: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: colors.bg2 },
-});
+}));

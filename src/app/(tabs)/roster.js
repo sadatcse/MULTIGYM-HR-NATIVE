@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { useApi } from '../../lib/useApi';
-import { colors, font, radius } from '../../lib/theme';
+import { colors, createStyles, font, radius } from '../../lib/theme';
 import { addDays, fmtShort, todayISO, weekday } from '../../lib/format';
 import { Badge, Empty, ErrorBox, Header, PulseDot, Screen, Skeleton } from '../../components/ui';
 import { DUTY } from '../../components/duty';
@@ -37,7 +37,7 @@ export default function Roster() {
                   {i < dates.length - 1 && <View style={styles.line} />}
                 </View>
                 <View style={[styles.dateCol]}>
-                  <Text style={[styles.wd, isFri && { color: '#2DD4BF' }, isToday && { color: colors.gold }]}>{isToday ? 'TODAY' : weekday(d).toUpperCase()}</Text>
+                  <Text style={[styles.wd, isFri && { color: '#0D9488' }, isToday && { color: colors.goldText }]}>{isToday ? 'TODAY' : weekday(d).toUpperCase()}</Text>
                   <Text style={styles.dn}>{fmtShort(d)}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 8, paddingBottom: 14 }}>
@@ -69,7 +69,7 @@ export default function Roster() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   timeline: { marginTop: 4 },
   row: { flexDirection: 'row' },
   rail: { width: 22, alignItems: 'center' },
@@ -79,4 +79,4 @@ const styles = StyleSheet.create({
   wd: { color: colors.muted, fontSize: 11, fontWeight: '900' },
   dn: { color: colors.text, fontSize: 14, fontWeight: '800' },
   duty: { borderRadius: radius.md, padding: 12, borderLeftWidth: 4 },
-});
+}));

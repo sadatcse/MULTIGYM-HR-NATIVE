@@ -45,7 +45,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.gold,
+        tabBarActiveTintColor: colors.goldText,
         tabBarInactiveTintColor: colors.dim,
         tabBarLabelStyle: { fontSize: 9, fontWeight: '800', marginTop: 2 },
         tabBarStyle: {
@@ -57,13 +57,13 @@ export default function TabsLayout() {
           paddingTop: 8,
           paddingBottom: 10,
           borderRadius: 26,
-          backgroundColor: '#141417F2',
+          backgroundColor: colors.tabBar,
           borderTopWidth: 0,
           borderWidth: 1,
           borderColor: colors.border,
           elevation: 12,
-          shadowColor: '#000',
-          shadowOpacity: 0.4,
+          shadowColor: colors.shadow,
+          shadowOpacity: colors.shadowOpacity * 1.6,
           shadowRadius: 20,
           shadowOffset: { width: 0, height: 8 },
         },

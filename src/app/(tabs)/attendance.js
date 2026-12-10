@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useApi } from '../../lib/useApi';
-import { colors, font, radius, statusColor } from '../../lib/theme';
+import { colors, createStyles, font, radius, statusColor } from '../../lib/theme';
 import { fmtMinutes, monthISO, monthLabel, shiftMonth, todayISO, weekday, titleCase } from '../../lib/format';
 import { Badge, Card, Empty, ErrorBox, Header, PressableScale, Screen, SectionTitle, Skeleton } from '../../components/ui';
 
@@ -37,7 +37,7 @@ export default function Attendance() {
           ['Late', s.late, colors.amber],
           ['Absent', s.absent, colors.red],
           ['Leave', s.leave, colors.blue],
-          ['Missing', s.missingPunch, '#F97316'],
+          ['Missing', s.missingPunch, '#EA580C'],
         ].map(([l, v, c], i) => (
           <Animated.View key={l} entering={FadeInDown.delay(i * 50)} style={styles.sumItem}>
             <Text style={[styles.sumVal, { color: c }]}>{v ?? 0}</Text>
@@ -94,7 +94,7 @@ export default function Attendance() {
               <View style={styles.times}>
                 <Text style={styles.time}><Text style={{ color: colors.green }}>IN </Text>{r.inTime || '--:--'}</Text>
                 <Text style={styles.time}><Text style={{ color: colors.red }}>OUT </Text>{r.outTime || '--:--'}</Text>
-                <Text style={styles.time}><Text style={{ color: colors.gold }}>⏱ </Text>{fmtMinutes(r.workedMinutes)}</Text>
+                <Text style={styles.time}><Text style={{ color: colors.goldText }}>⏱ </Text>{fmtMinutes(r.workedMinutes)}</Text>
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
@@ -112,7 +112,7 @@ export default function Attendance() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   nav: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   summary: { flexDirection: 'row', gap: 8, marginBottom: 12 },
@@ -126,4 +126,4 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
   times: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, backgroundColor: colors.bg2, borderRadius: 12, padding: 10 },
   time: { color: colors.text, fontWeight: '900', fontSize: 14 },
-});
+}));

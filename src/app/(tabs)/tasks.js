@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useApi } from '../../lib/useApi';
-import { colors, font } from '../../lib/theme';
+import { colors, createStyles, font } from '../../lib/theme';
 import { fmtDate } from '../../lib/format';
 import { Badge, Card, Empty, ErrorBox, Header, PressableScale, ProgressBar, Screen, Skeleton } from '../../components/ui';
 import { DONE, PRIORITY, TASK_STATUS, WAITING } from '../../components/task';
@@ -47,7 +47,7 @@ export default function Tasks() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 14 }}>
         {FILTERS.map((f) => (
           <PressableScale key={f.key} onPress={() => setFilter(f.key)} style={[styles.chip, filter === f.key && { backgroundColor: colors.gold, borderColor: colors.gold }]}>
-            <Text style={{ color: filter === f.key ? '#000' : f.key === 'overdue' && counts.overdue ? colors.red : colors.text, fontWeight: '800', fontSize: 12 }}>
+            <Text style={{ color: filter === f.key ? colors.onGold : f.key === 'overdue' && counts.overdue ? colors.red : colors.text, fontWeight: '800', fontSize: 12 }}>
               {f.label} {counts[f.key] ? `(${counts[f.key]})` : ''}
             </Text>
           </PressableScale>
@@ -105,9 +105,9 @@ export default function Tasks() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 10 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
-});
+}));

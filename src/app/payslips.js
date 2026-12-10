@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { useApi } from '../lib/useApi';
-import { colors, font, radius } from '../lib/theme';
+import { colors, createStyles, font, radius } from '../lib/theme';
 import { monthLabel } from '../lib/format';
 import { Card, Empty, ErrorBox, Header, PressableScale, Screen, Skeleton } from '../components/ui';
 
@@ -61,10 +61,12 @@ export default function Payslips() {
                   <Line label="Conveyance" value={p.conveyance} />
                   <Line label="Other allowances" value={p.otherAllowances} />
                   <Line label="Overtime" value={p.overtimePay} />
+                  <Line label="Allowances & duty pay" value={p.allowancePay} />
+                  <Line label="Commission" value={p.commission} />
                   <Line label="Bonus" value={p.bonus} />
                   <Line label="Other earnings" value={p.otherEarnings} />
                   <Text style={[font.label, { marginTop: 12 }]}>Deductions</Text>
-                  <Line label="Late" value={p.lateDeduction} negative />
+                  <Line label="Late / early exit" value={p.lateDeduction} negative />
                   <Line label="Absent / unpaid" value={p.absentDeduction} negative />
                   <Line label="Advance" value={p.advanceDeduction} negative />
                   <Line label="Loan" value={p.loanDeduction} negative />
@@ -85,8 +87,8 @@ export default function Payslips() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   net: { color: colors.green, fontSize: 18, fontWeight: '900' },
   att: { flexDirection: 'row', backgroundColor: colors.bg2, borderRadius: radius.md, paddingVertical: 10 },
   line: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 },
-});
+}));

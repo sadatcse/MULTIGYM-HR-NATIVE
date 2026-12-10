@@ -41,3 +41,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local release builds (build-android.bat / build-aab.bat) - secrets and output
+keystore.properties
+credentials.json
+credentials/
+builds/

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Switch, Text, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { router } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Haptics from 'expo-haptics';
@@ -7,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { api, uploadFile } from '../../lib/api';
 import { useApi } from '../../lib/useApi';
-import { colors, font, radius } from '../../lib/theme';
+import { colors, createStyles, font, radius } from '../../lib/theme';
 import { daysBetween, todayISO } from '../../lib/format';
 import { Button, Card, Header, Input, PressableScale, Screen } from '../../components/ui';
 import { DateField } from '../../components/leave';
@@ -71,7 +72,7 @@ export default function ApplyLeave() {
       <Screen scroll={false}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <Animated.View entering={ZoomIn.springify().damping(10)} style={styles.success}>
-            <Ionicons name="checkmark" size={56} color="#000" />
+            <Ionicons name="checkmark" size={56} color={colors.onGold} />
           </Animated.View>
           <Animated.Text entering={FadeInDown.delay(200)} style={[font.h1, { marginTop: 24, textAlign: 'center' }]}>Application submitted</Animated.Text>
           <Animated.Text entering={FadeInDown.delay(300)} style={[font.small, { textAlign: 'center', marginTop: 8 }]}>
@@ -99,7 +100,7 @@ export default function ApplyLeave() {
             return (
               <Animated.View key={t._id} entering={FadeInDown.delay(i * 50)} style={{ width: '48%', flexGrow: 1 }}>
                 <PressableScale onPress={() => setTypeId(t._id)} style={[styles.type, active && { borderColor: colors.gold, backgroundColor: `${colors.gold}18` }]}>
-                  <Text style={[font.h3, { fontSize: 14 }, active && { color: colors.gold }]} numberOfLines={1}>{t.name}</Text>
+                  <Text style={[font.h3, { fontSize: 14 }, active && { color: colors.goldText }]} numberOfLines={1}>{t.name}</Text>
                   <Text style={font.small}>{b ? `${b.remaining} of ${b.allowed} left` : `${t.daysAllowed} days/yr`}{t.isPaid === 'no' ? ' · unpaid' : ''}</Text>
                 </PressableScale>
               </Animated.View>
@@ -148,11 +149,11 @@ export default function ApplyLeave() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   types: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
   type: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1.5, borderColor: colors.border, gap: 4 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border },
   total: { flexDirection: 'row', alignItems: 'baseline', gap: 10, padding: 14, borderRadius: radius.md, borderWidth: 1, borderColor: `${colors.gold}55`, backgroundColor: `${colors.gold}10`, marginBottom: 14 },
   file: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, marginBottom: 6 },
   success: { width: 110, height: 110, borderRadius: 40, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', shadowColor: colors.gold, shadowOpacity: 0.6, shadowRadius: 30, elevation: 14 },
-});
+}));

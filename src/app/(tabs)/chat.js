@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useApi } from '../../lib/useApi';
 import { useAuth } from '../../lib/auth';
 import { usePolling, timeAgo } from '../../lib/usePolling';
-import { colors, font } from '../../lib/theme';
+import { colors, createStyles, font } from '../../lib/theme';
 import { Avatar, Card, Empty, ErrorBox, Header, PressableScale, Screen, Skeleton } from '../../components/ui';
 
 // Conversation list (REST + polling every 10 s while open).
@@ -39,7 +39,7 @@ export default function Chat() {
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Text style={[font.h3, { flex: 1 }]} numberOfLines={1}>{c.partner?.name}</Text>
-                    <Text style={[font.small, { fontSize: 11 }, unread && { color: colors.gold }]}>{timeAgo(c.lastMessage?.createdAt)}</Text>
+                    <Text style={[font.small, { fontSize: 11 }, unread && { color: colors.goldText }]}>{timeAgo(c.lastMessage?.createdAt)}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 }}>
                     {mineLast && <Ionicons name={c.lastMessage?.seen ? 'checkmark-done' : 'checkmark'} size={14} color={c.lastMessage?.seen ? colors.blue : colors.dim} />}
@@ -56,16 +56,16 @@ export default function Chat() {
       </Screen>
       <Animated.View entering={ZoomIn.delay(250).springify()} style={styles.fabWrap}>
         <PressableScale onPress={() => router.push('/chat/new')} style={styles.fab}>
-          <Ionicons name="create" size={26} color="#000" />
+          <Ionicons name="create" size={26} color={colors.onGold} />
         </PressableScale>
       </Animated.View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   badge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  badgeText: { color: '#000', fontWeight: '900', fontSize: 11 },
+  badgeText: { color: colors.onGold, fontWeight: '900', fontSize: 11 },
   fabWrap: { position: 'absolute', right: 22, bottom: 104 },
   fab: { width: 60, height: 60, borderRadius: 22, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', elevation: 10, shadowColor: colors.gold, shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-});
+}));

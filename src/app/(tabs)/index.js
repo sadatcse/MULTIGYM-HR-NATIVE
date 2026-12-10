@@ -1,15 +1,16 @@
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { useAuth } from '../../lib/auth';
 import { useApi } from '../../lib/useApi';
-import { colors, font, radius, statusColor } from '../../lib/theme';
+import { colors, createStyles, font, radius, statusColor } from '../../lib/theme';
 import { fmtMinutes, fmtShort, greeting, monthISO, todayISO, weekday, titleCase } from '../../lib/format';
 import { Avatar, Badge, Card, PressableScale, ProgressBar, PulseDot, Screen, SectionTitle, Skeleton } from '../../components/ui';
 import { DUTY } from '../../components/duty';
+import { LeaveBadge } from '../../components/leave';
 
 export default function Home() {
   const { user } = useAuth();
@@ -61,7 +62,7 @@ export default function Home() {
         <View style={{ flex: 1 }}>
           <Text style={font.small}>{greeting()},</Text>
           <Text style={font.h1}>{firstName} 👋</Text>
-          <Text style={[font.small, { color: colors.gold, marginTop: 2 }]}>{user?.jobPosition || 'Staff'} · {user?.branches?.[0] || '—'}</Text>
+          <Text style={[font.small, { color: colors.goldText, marginTop: 2 }]}>{user?.jobPosition || 'Staff'} · {user?.branches?.[0] || '—'}</Text>
         </View>
         <PressableScale onPress={() => router.push('/profile')}>
           <Avatar name={user?.name} photo={user?.photo} size={54} />
@@ -70,7 +71,7 @@ export default function Home() {
 
       {/* Today card */}
       <Animated.View entering={FadeInDown.delay(100).springify().damping(16)}>
-        <LinearGradient colors={['#3a2c0c', '#1d1708', colors.card]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.today}>
+        <LinearGradient colors={[colors.heroA, colors.heroB, colors.card]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.today}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={font.label}>Today · {weekday(today)} {fmtShort(today)}</Text>
             {todayRec ? <Badge status={todayRec.status} /> : <Badge label="Not punched" color={colors.dim} />}
@@ -153,7 +154,7 @@ export default function Home() {
       <SectionTitle title="Quick actions" />
       <View style={styles.actions}>
         {[
-          { label: 'Apply Leave', icon: 'add-circle', go: '/leave/apply', color: colors.gold },
+          { label: 'Apply Leave', icon: 'add-circle', go: '/leave/apply', color: colors.goldText },
           { label: 'My Tasks', icon: 'checkbox', go: '/tasks', color: colors.blue, badge: activeTasks },
           { label: 'Chat', icon: 'chatbubbles', go: '/chat', color: colors.cyan, badge: unreadChats },
           { label: 'Payslips', icon: 'wallet', go: '/payslips', color: colors.green },
@@ -180,8 +181,8 @@ export default function Home() {
         nextDuties.map((d, i) => (
           <Card key={d._id} index={6 + i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
             <View style={[styles.dateBox, d.date === today && { backgroundColor: colors.gold }]}>
-              <Text style={[styles.dateDay, d.date === today && { color: '#000' }]}>{weekday(d.date)}</Text>
-              <Text style={[styles.dateNum, d.date === today && { color: '#000' }]}>{d.date.slice(8)}</Text>
+              <Text style={[styles.dateDay, d.date === today && { color: colors.onGold }]}>{weekday(d.date)}</Text>
+              <Text style={[styles.dateNum, d.date === today && { color: colors.onGold }]}>{d.date.slice(8)}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[font.h3, { color: DUTY[d.dutyType]?.color || colors.text }]}>{DUTY[d.dutyType]?.label || titleCase(d.dutyType)}</Text>
@@ -201,7 +202,7 @@ export default function Home() {
           <View key={b.leaveTypeId} style={{ marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
               <Text style={[font.body, { fontWeight: '800' }]}>{b.leaveTypeName}</Text>
-              <Text style={font.small}><Text style={{ color: colors.gold, fontWeight: '900' }}>{b.remaining}</Text> / {b.allowed} left</Text>
+              <Text style={font.small}><Text style={{ color: colors.goldText, fontWeight: '900' }}>{b.remaining}</Text> / {b.allowed} left</Text>
             </View>
             <ProgressBar progress={b.allowed ? b.taken / b.allowed : 0} delay={i * 120} color={b.taken / (b.allowed || 1) > 0.8 ? colors.red : colors.gold} />
           </View>
@@ -221,7 +222,7 @@ export default function Home() {
                 <Text style={font.h3}>{l.leaveTypeName} · {l.totalDays}d</Text>
                 <Text style={font.small}>{fmtShort(l.fromDate)} → {fmtShort(l.toDate)}</Text>
               </View>
-              <Badge status={l.status} />
+              <LeaveBadge app={l} />
             </Card>
           ))}
         </>
@@ -230,7 +231,7 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   top: { flexDirection: 'row', alignItems: 'center', marginBottom: 18, marginTop: 6 },
   today: { borderRadius: radius.xl, padding: 18, borderWidth: 1, borderColor: `${colors.gold}44`, marginBottom: 14 },
   punchRow: { flexDirection: 'row', alignItems: 'center', marginTop: 16 },
@@ -249,4 +250,4 @@ const styles = StyleSheet.create({
   dateBox: { width: 50, height: 54, borderRadius: 14, backgroundColor: colors.bg2, alignItems: 'center', justifyContent: 'center' },
   dateDay: { color: colors.muted, fontSize: 10, fontWeight: '900', textTransform: 'uppercase' },
   dateNum: { color: colors.text, fontSize: 20, fontWeight: '900' },
-});
+}));

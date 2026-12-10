@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "Multigym Staff",
-    "slug": "multigym-staff",
+    "slug": "sadat",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.multigym.staff"
@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.multigym.staff"
+      "package": "com.multigym.staff",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -26,12 +27,25 @@
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#E6BB60",
+          "defaultChannel": "default"
+        }
+      ],
+      "./plugins/with-local-release-signing",
+      "./plugins/with-optional-screen-features"
     ],
     "scheme": "multigymstaff",
-    "backgroundColor": "#09090B",
+    "backgroundColor": "#F8F6F1",
     "extra": {
-      "apiUrl": "https://multigym-hr-backend.vercel.app/api"
-    }
+      "eas": {
+        "projectId": "da5b1737-caf1-4e7f-b3ee-f9d231579df6"
+      }
+    },
+    "owner": "sadatcses-team"
   }
 }

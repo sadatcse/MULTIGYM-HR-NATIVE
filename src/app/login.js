@@ -4,9 +4,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeInUp, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { router } from 'expo-router';
 import { useAuth } from '../lib/auth';
-import { DEFAULT_SERVER, getServer, setServer } from '../lib/api';
-import { colors, font } from '../lib/theme';
+import { getRememberedEmail } from '../lib/api';
+import { colors, createStyles, font } from '../lib/theme';
 import { Button, Input, PressableScale } from '../components/ui';
 
 export default function Login() {
@@ -16,8 +17,19 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [serverOpen, setServerOpen] = useState(false);
-  const [server, setServerText] = useState(getServer());
+  const [remember, setRemember] = useState(false);
+
+  // Pre-fill the email saved by "Remember me" on a previous sign-in.
+  useEffect(() => {
+    getRememberedEmail()
+      .then((saved) => {
+        if (saved) {
+          setEmail((cur) => cur || saved);
+          setRemember(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Floating glow behind the logo + shake on error.
   const float = useSharedValue(0);
@@ -30,14 +42,13 @@ export default function Login() {
 
   const submit = async () => {
     if (!email || !password) {
-      setError('Enter your email and password');
+      setError('Enter your email or mobile number, and your password');
       return;
     }
     setBusy(true);
     setError('');
     try {
-      if (serverOpen && server) await setServer(server);
-      await login(email, password);
+      await login(email, password, { remember });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (e) {
       setError(e.message);
@@ -50,7 +61,7 @@ export default function Login() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <LinearGradient colors={['#2a1f08', '#0d0b06', colors.bg]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[colors.authA, colors.authB, colors.bg]} style={StyleSheet.absoluteFill} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
           {/* Entrance animation on the outer view, looping float on the inner
@@ -70,7 +81,7 @@ export default function Login() {
 
           <Animated.View entering={FadeInDown.delay(350).springify()}>
           <Animated.View style={[styles.card, shakeStyle]}>
-            <Input label="Email" icon="mail-outline" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" placeholder="you@multigym.com" />
+            <Input label="Email or mobile number" icon="person-outline" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="username" placeholder="you@multigym.com or 01XXXXXXXXX" />
             <View>
               <Input label="Password" icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry={!show} placeholder="••••••••" onSubmitEditing={submit} style={{ marginRight: 30 }} />
               {/* Absolute positioning lives on a plain wrapper: PressableScale
@@ -87,33 +98,37 @@ export default function Login() {
                 <Text style={{ color: colors.red, fontWeight: '700', flex: 1 }}>{error}</Text>
               </Animated.View>
             ) : null}
-            <Button title="Sign in" icon="arrow-forward" onPress={submit} loading={busy} style={{ marginTop: 6 }} />
+            <View style={styles.row}>
+              <PressableScale onPress={() => setRemember(!remember)} disabled={busy} style={styles.remember} accessibilityRole="checkbox" accessibilityState={{ checked: remember }}>
+                <View style={[styles.box, remember && styles.boxOn]}>
+                  {remember && <Ionicons name="checkmark" size={14} color={colors.onGold} />}
+                </View>
+                <Text style={styles.rowText}>Remember me</Text>
+              </PressableScale>
+              <PressableScale onPress={() => router.push({ pathname: '/forgot-password', params: { email: email.includes('@') ? email.trim() : '' } })} disabled={busy}>
+                <Text style={[styles.rowText, { color: colors.goldText }]}>Forgot password?</Text>
+              </PressableScale>
+            </View>
+            <Button title={busy ? 'Signing in…' : 'Sign in'} icon="arrow-forward" onPress={submit} loading={busy} style={{ marginTop: 6 }} />
           </Animated.View>
           </Animated.View>
 
-          <PressableScale onPress={() => setServerOpen(!serverOpen)} style={{ alignSelf: 'center', marginTop: 22, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-            <Ionicons name="server-outline" size={14} color={colors.dim} />
-            <Text style={{ color: colors.dim, fontWeight: '700', fontSize: 12 }}>Server settings</Text>
-          </PressableScale>
-          {serverOpen && (
-            <Animated.View entering={FadeInDown} style={{ marginTop: 12 }}>
-              <Input label="Backend URL" icon="globe-outline" value={server} onChangeText={setServerText} autoCapitalize="none" placeholder="http://192.168.0.10:8000/api" />
-              <PressableScale onPress={() => setServerText(DEFAULT_SERVER)} style={{ alignSelf: 'flex-start', marginTop: -6 }}>
-                <Text style={{ color: colors.gold, fontWeight: '800', fontSize: 12 }}>Reset to default ({DEFAULT_SERVER})</Text>
-              </PressableScale>
-            </Animated.View>
-          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   logoWrap: { alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   glow: { position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: `${colors.gold}22` },
   card: { backgroundColor: `${colors.card}EE`, borderRadius: 28, padding: 20, borderWidth: 1, borderColor: colors.border },
   eye: { position: 'absolute', right: 10, top: 30, height: 52, justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, marginTop: -2 },
+  remember: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  box: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: colors.dim, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: colors.gold, borderColor: colors.gold },
+  rowText: { color: colors.muted, fontWeight: '700', fontSize: 13 },
   error: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${colors.red}15`, padding: 12, borderRadius: 14, marginBottom: 10 },
-});
+}));
