@@ -38,6 +38,8 @@ function RootNavigator() {
         <Stack.Screen name="profile" />
         <Stack.Screen name="payslips" />
         <Stack.Screen name="my-assets" />
+        <Stack.Screen name="maintenance/index" />
+        <Stack.Screen name="maintenance/new" />
         <Stack.Screen name="letters" />
         <Stack.Screen name="letter/[id]" />
         <Stack.Screen name="approvals" />

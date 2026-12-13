@@ -30,6 +30,7 @@ export default function More() {
     { icon: 'calendar', color: colors.purple, title: 'Duty Roster', sub: 'Your upcoming duties', go: '/roster' },
     { icon: 'wallet', color: colors.green, title: 'My Payslips', sub: 'Monthly salary statements', go: '/payslips' },
     { icon: 'cube', color: colors.blue, title: 'My Assets', sub: 'Uniforms, keys and equipment issued to you', go: '/my-assets' },
+    { icon: 'construct', color: colors.amber, title: 'Maintenance', sub: 'Report a broken asset — scan its sticker', go: '/maintenance' },
     { icon: 'document-text', color: colors.goldText, title: 'My Letters', sub: 'Official letters from HR — view, print, share PDF', go: '/letters' },
     isApprover && { icon: 'checkmark-done', color: colors.goldText, title: 'Approvals', sub: toApprove ? `${toApprove} leave waiting for you` : 'Nothing waiting', go: '/approvals', badge: toApprove },
     { icon: 'person-circle', color: colors.cyan, title: 'My Profile', sub: 'Details, career history, password', go: '/profile' },
